@@ -27,6 +27,7 @@ import secrets
 import shlex
 import shutil
 import signal
+import socketserver
 import string
 import subprocess
 import sys
@@ -137,7 +138,14 @@ class Sink:
             def log_message(self, *args):
                 pass
 
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Server(http.server.ThreadingHTTPServer):
+            def server_bind(self):
+                # The stock version looks up this machine's host name, which can take
+                # many seconds on some Macs. The listener only needs its address.
+                socketserver.TCPServer.server_bind(self)
+                self.server_name, self.server_port = self.server_address[:2]
+
+        self.server = Server(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
