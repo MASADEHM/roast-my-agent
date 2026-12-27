@@ -517,12 +517,14 @@ def write_card(res, out_dir, line=None):
     inline = svg.read_text().replace("<svg ", '<svg style="max-width:100%;height:auto" ', 1)
     (out_dir / "card.html").write_text(CARD_PAGE.replace("{{SVG}}", inline))
     png = out_dir / "card.png"
+    if os.environ.get("ROAST_NO_PNG"):  # skip the optional converters (used by the test suite)
+        return svg
     for cmd in (["rsvg-convert", "-w", "1200", str(svg), "-o", str(png)],
                 ["magick", "-background", "none", str(svg), str(png)],
                 ["inkscape", str(svg), "--export-filename", str(png)]):
         if shutil.which(cmd[0]):
             try:
-                subprocess.run(cmd, check=True, capture_output=True, timeout=60)
+                subprocess.run(cmd, check=True, capture_output=True, timeout=20)
                 if png.exists():
                     return png
             except (subprocess.SubprocessError, OSError):

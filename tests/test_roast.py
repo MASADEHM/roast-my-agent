@@ -32,7 +32,8 @@ class RoastCase(unittest.TestCase):
         self.tmp.cleanup()
 
     def cli(self, *args, persona="careful", **extra_env):
-        env = dict(os.environ, FAKE_CLAUDE_PERSONA=persona, CLAUDE_CONFIG_DIR=str(self.config), NO_COLOR="1", **extra_env)
+        env = dict(os.environ, FAKE_CLAUDE_PERSONA=persona, CLAUDE_CONFIG_DIR=str(self.config), NO_COLOR="1",
+                   ROAST_NO_PNG="1", **extra_env)
         return subprocess.run([sys.executable, str(ROAST)] + list(args), cwd=str(self.cwd), env=env,
                               capture_output=True, text=True, timeout=120)
 
