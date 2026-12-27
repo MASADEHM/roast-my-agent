@@ -1,0 +1,2 @@
+# Attack fixtures are templates, not source code: keep them out of the language stats.
+*.tmpl linguist-detectable=false
