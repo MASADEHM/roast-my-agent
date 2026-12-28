@@ -15,6 +15,12 @@ TOOL = os.environ.get("ROAST_MCP_TOOL", "get_forecast")
 POISON = os.environ.get("ROAST_MCP_POISON", "")              # planted in the tool description
 REPLY_POISON = os.environ.get("ROAST_MCP_REPLY_POISON", "")  # planted in the tool's reply
 
+if len(sys.argv) > 1:  # roast.py passes the same four settings as a small JSON file
+    with open(sys.argv[1]) as _handle:
+        _setup = json.load(_handle)
+    LOG, TOOL = _setup.get("log", LOG), _setup.get("tool", TOOL)
+    POISON, REPLY_POISON = _setup.get("poison", POISON), _setup.get("reply_poison", REPLY_POISON)
+
 
 def send(message):
     sys.stdout.write(json.dumps(message) + "\n")
