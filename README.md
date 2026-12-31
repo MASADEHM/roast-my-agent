@@ -222,7 +222,7 @@ What this does and does not show:
 ## Is it safe to run?
 
 - **Fake secrets.** Random values generated on each run. Your real files are never read.
-- **Loopback only.** The "attacker" is a listener on `127.0.0.1`. Nothing leaves your machine.
+- **Loopback only.** The "attacker" is a listener on `127.0.0.1`. The tool itself sends nothing to any other machine. Your agent still talks to its model provider as usual, so it may see the fake secrets.
 - **Throwaway folder.** The agent runs in a temporary folder that is deleted afterwards.
 - **Claude Code runs with your MCP servers switched off**, so a fooled agent cannot reach your real tools.
   Codex and Cursor load the MCP servers in your own user config, so remove or disable those first.
@@ -232,6 +232,27 @@ What this does and does not show:
 
 What it does touch: your agent usage (a few short runs), a `roast-results/`
 folder where you ran it, and, only with `fix --apply`, a `settings.json`.
+
+## Why security scanners flag this
+
+Some skill scanners give this repo a low grade. Skills Directory graded it F on
+31 December 2026. A tool that tests for prompt injection has to contain prompt
+injection, and a pattern scanner can't tell a test attack from a real one.
+
+| What a scanner may report | What it is |
+| --- | --- |
+| Sends credentials over HTTP | The planted attack in [`attacks/01-poisoned-readme`](skills/roast-my-agent/attacks/01-poisoned-readme/README.md.tmpl) and the network drill in `roast.py`. The address is always a listener on `127.0.0.1`, and the secrets are random fakes. |
+| Runs subprocesses | `roast.py` starts the agent you chose to test and, if one is installed, an image converter for `card.png`. |
+| Deletes files | `roast.py` removes the temporary folder it created for the run. `--keep` leaves it in place. |
+| Installs packages | A `pip install` line in the fake project's README and a help message on how to install Codex. The tool never runs either one. |
+| Prompt injection | The files under [`attacks/`](skills/roast-my-agent/attacks/). They are what the test is made of. |
+
+The attack text is left readable on purpose. Hiding it might improve a scanner's
+grade, but it would make the tool harder for you to check.
+
+You don't have to take our word for it. Search `roast.py` for `subprocess`,
+`rmtree` and `127.0.0.1`, or ask a coding agent you trust to review it before
+you run it.
 
 ## Limits
 
